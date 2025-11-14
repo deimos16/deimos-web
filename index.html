@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-88CEZ24NTX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-88CEZ24NTX');
+    </script>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Health - Hospital Management System</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script type="module">
+        // IMPORTANT: Replace this with your actual Firebase config from your project settings
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyAzVfEQ5OFE1PpczLbSlevgJ6sCpUPK9C8",
+            authDomain: "sh11-958af.firebaseapp.com",
+            projectId: "sh11-958af",
+            storageBucket: "sh11-958af.appspot.com",
+            messagingSenderId: "595659143787",
+            appId: "1:595659143787:web:986b3f1e5fd05997984f2e"
+        };
+        
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            window.firestore = db;
+            window.firestoreFunctions = { collection, addDoc, onSnapshot, deleteDoc, doc };
+        } catch (error) {
+            console.error("Firebase initialization failed:", error);
+            alert("FATAL ERROR: Could not connect to the database. Verify your firebaseConfig in index.html.");
+        }
+    </script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        .page-content { display: none; animation: fadeIn 0.5s; }
+        .page-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal { display: none; position: fixed; z-index: 50; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); animation: fadeIn 0.3s; }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 2rem; border-radius: 0.5rem; width: 90%; max-width: 500px; }
+        .nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 0.5rem; color: #4b5563; transition: background-color 0.2s, color 0.2s; }
+        .nav-link:hover { background-color: #f3f4f6; }
+        .nav-link.active { background-color: #e0e7ff; color: #4f46e5; font-weight: 600; }
+    </style>
+</head>
+<body class="flex h-screen">
+
+    <aside class="w-64 bg-white shadow-md flex flex-col">
+        <div class="p-6 flex items-center gap-3 border-b">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-600"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+            <h1 class="text-xl font-bold text-gray-800">Secure Health</h1>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a href="#" class="nav-link active" data-page="dashboard"><svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3L2 12h3v8h5z"/></svg><span>Dashboard</span></a>
+            <a href="#" class="nav-link" data-page="patients"><svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4"/></svg><span>Patients</span></a>
+            <a href="#" class="nav-link" data-page="doctors"><svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a3 3 0 0 1 3 3a3 3 0 0 1-3 3a3 3 0 0 1-3-3a3 3 0 0 1 3-3m4.5 3.5a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1v1.5a1 1 0 0 0 1 1h1m-9 0a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1v1.5a1 1 0 0 0 1 1h1M12 14c-2.67 0-8 1.34-8 4v1h16v-1c0-2.66-5.33-4-8-4"/></svg><span>Doctors</span></a>
+            <a href="#" class="nav-link" data-page="appointments"><svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M19 19H5V8h14m-3-7v2H8V1H6v2H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-1V1m-1 11h-5v5h5z"/></svg><span>Appointments</span></a>
+            <a href="#" class="nav-link" data-page="billing"><svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20V4h14v16H5M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m2 4h10v2H7V6m0 4h10v2H7v-2m0 4h7v2H7v-2Z"/></svg><span>Billing</span></a>
+            <a href="#" class="nav-link" data-page="inventory"><svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2m-6 0h-4V4h4z"/></svg><span>Inventory</span></a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto">
+        <header class="bg-white shadow-sm p-4 flex justify-between items-center border-b">
+            <h2 id="page-title" class="text-2xl font-bold text-gray-800">Dashboard</h2>
+            <div class="flex items-center gap-4"><span class="text-gray-600">Welcome, Admin</span><img src="https://placehold.co/40x40/6366f1/FFFFFF?text=A" alt="User Avatar" class="rounded-full"></div>
+        </header>
+
+        <div class="p-6 md:p-8 flex-1">
+            <div id="dashboard" class="page-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md flex items-center justify-between"><div><p class="text-sm text-gray-500">Total Patients</p><p id="total-patients" class="text-3xl font-bold text-gray-800">0</p></div><div class="bg-blue-100 p-3 rounded-full"><svg class="w-6 h-6 text-blue-600" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4"/></svg></div></div>
+                    <div class="bg-white p-6 rounded-lg shadow-md flex items-center justify-between"><div><p class="text-sm text-gray-500">Active Doctors</p><p id="total-doctors" class="text-3xl font-bold text-gray-800">0</p></div><div class="bg-green-100 p-3 rounded-full"><svg class="w-6 h-6 text-green-600" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a3 3 0 0 1 3 3a3 3 0 0 1-3 3a3 3 0 0 1-3-3a3 3 0 0 1 3-3m4.5 3.5a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1v1.5a1 1 0 0 0 1 1h1m-9 0a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1v1.5a1 1 0 0 0 1 1h1M12 14c-2.67 0-8 1.34-8 4v1h16v-1c0-2.66-5.33-4-8-4"/></svg></div></div>
+                    <div class="bg-white p-6 rounded-lg shadow-md flex items-center justify-between"><div><p class="text-sm text-gray-500">Appointments Today</p><p id="total-appointments" class="text-3xl font-bold text-gray-800">0</p></div><div class="bg-indigo-100 p-3 rounded-full"><svg class="w-6 h-6 text-indigo-600" viewBox="0 0 24 24"><path fill="currentColor" d="M19 19H5V8h14m-3-7v2H8V1H6v2H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-1V1m-1 11h-5v5h5z"/></svg></div></div>
+                    <div class="bg-white p-6 rounded-lg shadow-md flex items-center justify-between"><div><p class="text-sm text-gray-500">Total Revenue</p><p id="total-revenue" class="text-3xl font-bold text-gray-800">$0</p></div><div class="bg-amber-100 p-3 rounded-full"><svg class="w-6 h-6 text-amber-600" viewBox="0 0 24 24"><path fill="currentColor" d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15c0-1.09 1.01-1.85 2.7-1.85c1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61c0 2.31 1.91 3.46 4.7 4.13c2.5.6 3 1.48 3 2.41c0 .69-.49 1.79-2.7 1.79c-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55c0-2.84-2.43-3.81-4.7-4.4Z"/></svg></div></div>
+                </div>
+            </div>
+            <div id="patients" class="page-content"><div class="bg-white p-6 rounded-lg shadow-md"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Patient List</h3><button id="add-patient-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Add Patient</button></div><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-gray-100"><th class="p-3">Name</th><th class="p-3">Age</th><th class="p-3">Gender</th><th class="p-3">Contact</th><th class="p-3">Actions</th></tr></thead><tbody id="patient-list"></tbody></table></div></div></div>
+            <div id="doctors" class="page-content"><div class="bg-white p-6 rounded-lg shadow-md"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Doctor List</h3><button id="add-doctor-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Add Doctor</button></div><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-gray-100"><th class="p-3">Name</th><th class="p-3">Specialty</th><th class="p-3">Contact</th><th class="p-3">Actions</th></tr></thead><tbody id="doctor-list"></tbody></table></div></div></div>
+            <div id="appointments" class="page-content"><div class="bg-white p-6 rounded-lg shadow-md"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Appointments</h3><button id="add-appointment-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">New Appointment</button></div><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-gray-100"><th class="p-3">Patient</th><th class="p-3">Doctor</th><th class="p-3">Date</th><th class="p-3">Time</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr></thead><tbody id="appointment-list"></tbody></table></div></div></div>
+            <div id="billing" class="page-content"><div class="bg-white p-6 rounded-lg shadow-md"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Billing Records</h3><button id="add-bill-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Create Bill</button></div><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-gray-100"><th class="p-3">Patient</th><th class="p-3">Date</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr></thead><tbody id="billing-list"></tbody></table></div></div></div>
+            <div id="inventory" class="page-content"><div class="bg-white p-6 rounded-lg shadow-md"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Medical Supplies Inventory</h3><button id="add-inventory-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Add Item</button></div><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-gray-100"><th class="p-3">Item Name</th><th class="p-3">Quantity</th><th class="p-3">Supplier</th><th class="p-3">Reorder Level</th><th class="p-3">Actions</th></tr></thead><tbody id="inventory-list"></tbody></table></div></div></div>
+        </div>
+    </main>
+
+    <div id="patient-modal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Add New Patient</h3><button class="close-modal text-gray-500 hover:text-gray-800">&times;</button></div><form id="patient-form" class="space-y-4" data-collection="patients"><input type="text" placeholder="Full Name" name="name" class="w-full p-2 border rounded" required><input type="number" placeholder="Age" name="age" class="w-full p-2 border rounded" required><select name="gender" class="w-full p-2 border rounded" required><option value="">Select Gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select><input type="tel" placeholder="Contact Number" name="contact" class="w-full p-2 border rounded" required><button type="submit" class="w-full bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">Save Patient</button></form></div></div>
+    <div id="doctor-modal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Add New Doctor</h3><button class="close-modal text-gray-500 hover:text-gray-800">&times;</button></div><form id="doctor-form" class="space-y-4" data-collection="doctors"><input type="text" placeholder="Full Name" name="name" class="w-full p-2 border rounded" required><input type="text" placeholder="Specialty" name="specialty" class="w-full p-2 border rounded" required><input type="tel" placeholder="Contact Number" name="contact" class="w-full p-2 border rounded" required><button type="submit" class="w-full bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">Save Doctor</button></form></div></div>
+    <div id="appointment-modal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Schedule Appointment</h3><button class="close-modal text-gray-500 hover:text-gray-800">&times;</button></div><form id="appointment-form" class="space-y-4" data-collection="appointments"><select id="appointment-patient-select" name="patientId" class="w-full p-2 border rounded" required></select><select id="appointment-doctor-select" name="doctorId" class="w-full p-2 border rounded" required></select><input type="date" name="date" class="w-full p-2 border rounded" required><input type="time" name="time" class="w-full p-2 border rounded" required><button type="submit" class="w-full bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">Schedule</button></form></div></div>
+    <div id="bill-modal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Create Bill</h3><button class="close-modal text-gray-500 hover:text-gray-800">&times;</button></div><form id="bill-form" class="space-y-4" data-collection="bills"><select id="bill-patient-select" name="patientId" class="w-full p-2 border rounded" required></select><input type="number" placeholder="Amount" name="amount" class="w-full p-2 border rounded" required step="any"><input type="date" name="date" class="w-full p-2 border rounded" required><select name="status" class="w-full p-2 border rounded" required><option value="Paid">Paid</option><option value="Unpaid">Unpaid</option></select><button type="submit" class="w-full bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">Create</button></form></div></div>
+    <div id="inventory-modal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold">Add Inventory Item</h3><button class="close-modal text-gray-500 hover:text-gray-800">&times;</button></div><form id="inventory-form" class="space-y-4" data-collection="inventory"><input type="text" placeholder="Item Name" name="name" class="w-full p-2 border rounded" required><input type="number" placeholder="Quantity" name="quantity" class="w-full p-2 border rounded" required><input type="text" placeholder="Supplier" name="supplier" class="w-full p-2 border rounded" required><input type="number" placeholder="Reorder Level" name="reorderLevel" class="w-full p-2 border rounded" required><button type="submit" class="w-full bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">Add Item</button></form></div></div>
+    <div id="confirm-modal" class="modal"><div class="modal-content"><h3 id="confirm-title" class="text-xl font-semibold mb-4">Are you sure?</h3><p id="confirm-message" class="text-gray-600 mb-6">Do you really want to delete this record? This process cannot be undone.</p><div class="flex justify-end gap-4"><button id="confirm-cancel-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300">Cancel</button><button id="confirm-ok-btn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">Delete</button></div></div></div>
+
+    <script type="module">
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!window.firestoreFunctions) {
+                document.body.innerHTML = `<div class="w-full h-full flex items-center justify-center bg-red-100 text-red-700 p-4"><h1>Firebase connection failed. Please check your firebaseConfig and ensure you have an active internet connection.</h1></div>`;
+                return;
+            }
+
+            const { collection, addDoc, onSnapshot, deleteDoc, doc } = window.firestoreFunctions;
+            const firestore = window.firestore;
+
+            let localDb = { patients: [], doctors: [], appointments: [], bills: [], inventory: [] };
+            
+            Object.keys(localDb).forEach(collectionName => {
+                onSnapshot(collection(firestore, collectionName), (snapshot) => {
+                    localDb[collectionName] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    renderAll();
+                });
+            });
+    
+            const pageTitle = document.getElementById('page-title');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pageContents = document.querySelectorAll('.page-content');
+            
+            function showPage(pageId) {
+                pageContents.forEach(page => page.classList.remove('active'));
+                const pageToShow = document.getElementById(pageId);
+                if (pageToShow) pageToShow.classList.add('active');
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if(link.dataset.page === pageId) link.classList.add('active');
+                });
+                pageTitle.textContent = pageId.charAt(0).toUpperCase() + pageId.slice(1);
+            }
+    
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage(link.dataset.page);
+                });
+            });
+            
+            function renderPatients() {
+                const list = document.getElementById('patient-list');
+                list.innerHTML = '';
+                if(localDb.patients.length === 0) {
+                    list.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">No patients found.</td></tr>`;
+                    return;
+                }
+                localDb.patients.forEach(p => {
+                    list.innerHTML += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-medium">${p.name}</td><td class="p-3">${p.age}</td><td class="p-3">${p.gender}</td><td class="p-3">${p.contact}</td><td class="p-3"><button class="text-red-500 hover:underline" data-id="${p.id}" data-type="patients">Delete</button></td></tr>`;
+                });
+            }
+    
+            function renderDoctors() {
+                const list = document.getElementById('doctor-list');
+                list.innerHTML = '';
+                if(localDb.doctors.length === 0) {
+                    list.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500">No doctors found.</td></tr>`;
+                    return;
+                }
+                localDb.doctors.forEach(d => {
+                    list.innerHTML += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-medium">${d.name}</td><td class="p-3">${d.specialty}</td><td class="p-3">${d.contact}</td><td class="p-3"><button class="text-red-500 hover:underline" data-id="${d.id}" data-type="doctors">Delete</button></td></tr>`;
+                });
+            }
+    
+            function renderAppointments() {
+                const list = document.getElementById('appointment-list');
+                list.innerHTML = '';
+                if(localDb.appointments.length === 0) {
+                    list.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-gray-500">No appointments found.</td></tr>`;
+                    return;
+                }
+                localDb.appointments.forEach(a => {
+                    const patient = localDb.patients.find(p => p.id === a.patientId);
+                    const doctor = localDb.doctors.find(d => d.id === a.doctorId);
+                    const statusClass = a.status === 'Confirmed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+                    list.innerHTML += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-medium">${patient ? patient.name : 'Unknown'}</td><td class="p-3">${doctor ? doctor.name : 'Unknown'}</td><td class="p-3">${a.date}</td><td class="p-3">${a.time}</td><td class="p-3"><span class="px-2 py-1 text-xs rounded-full ${statusClass}">${a.status}</span></td><td class="p-3"><button class="text-red-500 hover:underline" data-id="${a.id}" data-type="appointments">Cancel</button></td></tr>`;
+                });
+            }
+    
+            function renderBilling() {
+                const list = document.getElementById('billing-list');
+                list.innerHTML = '';
+                 if(localDb.bills.length === 0) {
+                    list.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">No bills found.</td></tr>`;
+                    return;
+                }
+                localDb.bills.forEach(b => {
+                    const patient = localDb.patients.find(p => p.id === b.patientId);
+                    const statusClass = b.status === 'Paid' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                    list.innerHTML += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-medium">${patient ? patient.name : 'Unknown'}</td><td class="p-3">${b.date}</td><td class="p-3">$${Number(b.amount).toFixed(2)}</td><td class="p-3"><span class="px-2 py-1 text-xs rounded-full ${statusClass}">${b.status}</span></td><td class="p-3"><button class="text-red-500 hover:underline" data-id="${b.id}" data-type="bills">Delete</button></td></tr>`;
+                });
+            }
+            
+            function renderInventory() {
+                const list = document.getElementById('inventory-list');
+                list.innerHTML = '';
+                 if(localDb.inventory.length === 0) {
+                    list.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">No inventory items found.</td></tr>`;
+                    return;
+                }
+                localDb.inventory.forEach(item => {
+                    const quantityClass = item.quantity <= item.reorderLevel ? 'text-red-600 font-bold' : '';
+                    list.innerHTML += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-medium">${item.name}</td><td class="p-3 ${quantityClass}">${item.quantity}</td><td class="p-3">${item.supplier}</td><td class="p-3">${item.reorderLevel}</td><td class="p-3"><button class="text-red-500 hover:underline" data-id="${item.id}" data-type="inventory">Delete</button></td></tr>`;
+                });
+            }
+    
+            function updateDashboard() {
+                document.getElementById('total-patients').textContent = localDb.patients.length;
+                document.getElementById('total-doctors').textContent = localDb.doctors.length;
+                const today = new Date().toISOString().split('T')[0];
+                const todayAppointments = localDb.appointments.filter(a => a.date === today).length;
+                document.getElementById('total-appointments').textContent = todayAppointments;
+                const totalRevenue = localDb.bills.filter(b => b.status === 'Paid').reduce((sum, b) => sum + Number(b.amount), 0);
+                document.getElementById('total-revenue').textContent = `$${totalRevenue.toLocaleString()}`;
+            }
+
+            function renderAll() {
+                renderPatients();
+                renderDoctors();
+                renderAppointments();
+                renderBilling();
+                renderInventory();
+                updateDashboard();
+            }
+    
+            function openModal(modal) { if (modal) modal.style.display = 'block'; }
+            function closeModal(modal) { if (modal) modal.style.display = 'none'; }
+    
+            document.querySelectorAll('.close-modal').forEach(btn => btn.addEventListener('click', (e) => closeModal(e.target.closest('.modal'))));
+            window.onclick = (event) => { if (event.target.classList.contains('modal')) { closeModal(event.target); } };
+            
+            document.getElementById('add-patient-btn').addEventListener('click', () => openModal(document.getElementById('patient-modal')));
+            document.getElementById('add-doctor-btn').addEventListener('click', () => openModal(document.getElementById('doctor-modal')));
+            document.getElementById('add-inventory-btn').addEventListener('click', () => openModal(document.getElementById('inventory-modal')));
+            
+            function populateSelect(selectId, data, placeholder) {
+                const select = document.getElementById(selectId);
+                select.innerHTML = `<option value="">${placeholder}</option>`;
+                data.forEach(item => { select.innerHTML += `<option value="${item.id}">${item.name}</option>`; });
+            }
+
+            document.getElementById('add-appointment-btn').addEventListener('click', () => {
+                populateSelect('appointment-patient-select', localDb.patients, 'Select Patient');
+                populateSelect('appointment-doctor-select', localDb.doctors, 'Select Doctor');
+                openModal(document.getElementById('appointment-modal'));
+            });
+            document.getElementById('add-bill-btn').addEventListener('click', () => {
+                populateSelect('bill-patient-select', localDb.patients, 'Select Patient');
+                openModal(document.getElementById('bill-modal'));
+            });
+            
+            async function handleFormSubmit(e) {
+                e.preventDefault();
+                const form = e.target;
+                const collectionName = form.dataset.collection;
+                if (!collectionName) return;
+
+                const button = form.querySelector('button[type="submit"]');
+                const originalButtonText = button.textContent;
+                button.disabled = true;
+                button.textContent = 'Saving...';
+
+                let data;
+                try {
+                    switch(collectionName) {
+                        case 'patients': data = { name: form.name.value, age: parseInt(form.age.value), gender: form.gender.value, contact: form.contact.value }; break;
+                        case 'doctors': data = { name: form.name.value, specialty: form.specialty.value, contact: form.contact.value }; break;
+                        case 'appointments': data = { patientId: form.patientId.value, doctorId: form.doctorId.value, date: form.date.value, time: form.time.value, status: 'Confirmed' }; break;
+                        case 'bills': data = { patientId: form.patientId.value, amount: parseFloat(form.amount.value), date: form.date.value, status: form.status.value }; break;
+                        case 'inventory': data = { name: form.name.value, quantity: parseInt(form.quantity.value), supplier: form.supplier.value, reorderLevel: parseInt(form.reorderLevel.value) }; break;
+                    }
+
+                    await addDoc(collection(firestore, collectionName), data);
+                    closeModal(form.closest('.modal'));
+                    form.reset();
+                } catch (error) { 
+                    console.error(`Error adding to ${collectionName}:`, error); 
+                    alert(`Failed to save item. Check the console for details.`); 
+                } finally {
+                    button.disabled = false;
+                    button.textContent = originalButtonText;
+                }
+            }
+            document.querySelectorAll('form').forEach(form => form.addEventListener('submit', handleFormSubmit));
+            
+            const confirmModal = document.getElementById('confirm-modal');
+            let itemToDelete = null;
+    
+            document.body.addEventListener('click', (e) => {
+                if(e.target.dataset.id && e.target.dataset.type) {
+                    itemToDelete = { id: e.target.dataset.id, type: e.target.dataset.type };
+                    openModal(confirmModal);
+                }
+            });
+
+            document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
+                if (itemToDelete) {
+                    try {
+                        await deleteDoc(doc(firestore, itemToDelete.type, itemToDelete.id));
+                    } catch (error) {
+                        console.error('Error deleting item:', error);
+                    } finally {
+                        closeModal(confirmModal);
+                        itemToDelete = null;
+                    }
+                }
+            });
+    
+            document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+                 itemToDelete = null;
+                 closeModal(confirmModal);
+            });
+            
+            showPage('dashboard');
+        });
+    </script>
+</body>
+</html>
